@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<!-- © 2026 유찬영 (Yoo Chanyoung). All rights reserved.
+     Unauthorized copying or redistribution is prohibited. -->
+<html lang="ko">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-H0T4NDR58P"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-H0T4NDR58P');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>버스 알리미</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #f5f5f7; color: #1d1d1f; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; }
+    .screen { display: none; max-width: 390px; margin: 0 auto; padding: 1.5rem 1rem 5rem; }
+    .screen.active { display: block; }
+    .section-label { font-size: 11px; font-weight: 700; color: #aaa; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .divider { height: 1px; background: #f0f0f0; margin: 14px 0; }
+    #screen-onboarding { display: none; max-width: 390px; margin: 0 auto; padding: 5rem 2rem 4rem; min-height: 100vh; flex-direction: column; justify-content: center; }
+    .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #888; margin-bottom: 1.2rem; }
+    .ob-title { font-size: 42px; font-weight: 800; color: #1d1d1f; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 1.4rem; }
+    .ob-title span { color: #06c; }
+    .ob-subtitle { font-size: 17px; color: #6e6e73; line-height: 1.65; margin-bottom: 3rem; }
+    .features { display: flex; flex-direction: column; margin-bottom: 3rem; border-top: 1px solid #e5e5ea; }
+    .feature-row { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; border-bottom: 1px solid #e5e5ea; }
+    .feature-icon { width: 36px; height: 36px; border-radius: 10px; background: #f5f5f7; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .feature-text { font-size: 14px; color: #1d1d1f; font-weight: 500; padding-top: 2px; }
+    .feature-sub { font-size: 12px; color: #888; margin-top: 2px; }
+    .ob-btn { width: 100%; padding: 17px; border-radius: 14px; border: none; background: #1d1d1f; color: #fff; font-size: 17px; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity 0.15s; }
+    .ob-btn:hover { opacity: 0.85; }
+    .disclaimer { text-align: center; font-size: 12px; color: #aaa; margin-top: 14px; }
+    .setup-header { margin-bottom: 2rem; }
+    .setup-title { font-size: 28px; font-weight: 800; letter-spacing: -0.8px; margin-bottom: 6px; }
+    .setup-sub { font-size: 15px; color: #6e6e73; }
+    .grid-wrap { background: #ffffff; border-radius: 18px; overflow: hidden; margin-bottom: 1.5rem; border: 1px solid #e5e5ea; }
+    .empty-grid { padding: 2.5rem 1rem; text-align: center; color: #aaa; font-size: 14px; line-height: 1.7; }
+    .grid-hint { font-size: 11px; color: #bbb; text-align: center; padding: 6px 0 10px; }
+    .grid-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .grid-table th { font-size: 12px; font-weight: 700; color: #888; text-align: center; padding: 10px 0; border-bottom: 1px solid #e5e5ea; background: #ffffff; }
+    .grid-table th.time-col { width: 30px; }
+    .grid-table td { border: 0.5px solid #e5e5ea; vertical-align: top; height: 48px; position: relative; background: #ffffff; }
+    .grid-table td.time-cell { font-size: 11px; font-weight: 600; color: #aaa; text-align: center; vertical-align: middle; background: #ffffff; width: 30px; }
+    .class-block { position: absolute; inset: 2px; border-radius: 8px; padding: 5px 6px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; transition: filter 0.12s; }
+    .class-block:hover { filter: brightness(0.88); }
+    .class-block-name { font-size: 11px; font-weight: 700; line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .class-block-stop { font-size: 10px; opacity: 0.75; margin-top: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .c0 { background: #f28b82; color: #7d2320; }
+    .c1 { background: #fbbc04; color: #7d5500; }
+    .c2 { background: #34a853; color: #0d5c27; }
+    .c3 { background: #4285f4; color: #0d3a8a; }
+    .c4 { background: #a142f4; color: #3d0d8a; }
+    .c5 { background: #ff7043; color: #7d2000; }
+    .add-card { background: #ffffff; border-radius: 18px; padding: 1.25rem; margin-bottom: 16px; border: 1px solid #e5e5ea; }
+    .add-card-title { font-size: 16px; font-weight: 800; color: #1d1d1f; margin-bottom: 14px; }
+    .step-label { font-size: 11px; font-weight: 700; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; margin-top: 14px; }
+    .step-label:first-of-type { margin-top: 0; }
+    .step-dot { width: 8px; height: 8px; border-radius: 50%; background: #e5e5ea; transition: all 0.2s; }
+    .step-dot.active { width: 24px; border-radius: 4px; background: #1d1d1f; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill { padding: 8px 15px; border-radius: 20px; border: 1.5px solid #d1d1d6; background: #f5f5f7; color: #555; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; font-family: inherit; transition: all 0.12s; }
+    .pill:hover { border-color: #888; color: #1d1d1f; background: #ebebeb; }
+    .pill.active { background: #1d1d1f; border-color: #1d1d1f; color: #ffffff; }
+    .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .time-btn { padding: 10px 0; border-radius: 10px; border: 1.5px solid #d1d1d6; background: #f5f5f7; color: #555; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; user-select: none; font-family: inherit; transition: all 0.12s; }
+    .time-btn:hover { border-color: #888; color: #1d1d1f; background: #ebebeb; }
+    .time-btn.active { background: #1d1d1f; border-color: #1d1d1f; color: #ffffff; }
+    .text-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #d1d1d6; background: #f5f5f7; color: #1d1d1f; font-size: 15px; outline: none; font-family: inherit; transition: all 0.15s; }
+    .text-input:focus { border-color: #1d1d1f; background: #ffffff; }
+    .text-input::placeholder { color: #aaa; }
+    .custom-time-wrap { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .custom-time-wrap input { flex: 1; padding: 10px 14px; border-radius: 10px; border: 1.5px solid #d1d1d6; background: #f5f5f7; color: #1d1d1f; font-size: 14px; outline: none; font-family: inherit; transition: all 0.15s; }
+    .custom-time-wrap input:focus { border-color: #1d1d1f; background: #ffffff; }
+    .custom-time-wrap input::placeholder { color: #aaa; }
+    .custom-time-wrap span { font-size: 13px; color: #888; flex-shrink: 0; }
+    .selected-time-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #1d1d1f; color: #fff; border-radius: 20px; font-size: 13px; font-weight: 700; margin-top: 8px; }
+    .search-wrap { position: relative; overflow: visible; }
+    .search-input-row { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #d1d1d6; background: #f5f5f7; transition: all 0.15s; }
+    .search-input-row:focus-within { border-color: #1d1d1f; background: #ffffff; }
+    .search-input-row input { border: none; background: transparent; outline: none; font-size: 15px; color: #1d1d1f; font-family: inherit; width: 100%; }
+    .search-input-row input::placeholder { color: #aaa; }
+    .search-results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #ffffff; border: 1px solid #e5e5ea; border-radius: 14px; z-index: 9999; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+    .search-item { display: flex; align-items: center; gap: 12px; padding: 13px 16px; cursor: pointer; border-bottom: 1px solid #f5f5f7; transition: background 0.1s; }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: #f5f5f7; }
+    .search-item-icon { width: 34px; height: 34px; border-radius: 10px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .search-item-name { font-size: 14px; font-weight: 700; color: #1d1d1f; }
+    .search-loading { padding: 16px; text-align: center; color: #aaa; font-size: 14px; }
+    .selected-stop-card { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 12px; margin-top: 8px; }
+    .selected-stop-icon { width: 34px; height: 34px; border-radius: 10px; background: #0ea5e9; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .selected-stop-info { flex: 1; min-width: 0; }
+    .selected-stop-name { font-size: 14px; font-weight: 700; color: #0369a1; }
+    .selected-stop-addr { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .selected-stop-clear { font-size: 12px; color: #7dd3fc; cursor: pointer; font-weight: 600; flex-shrink: 0; }
+    .dropdown-wrap { position: relative; }
+    .dropdown-trigger { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; background: #f5f5f7; border-radius: 12px; border: 1.5px solid #d1d1d6; cursor: pointer; transition: all 0.12s; user-select: none; }
+    .dropdown-trigger:hover { border-color: #888; background: #ebebeb; }
+    .dropdown-trigger.open { border-color: #1d1d1f; background: #ffffff; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .dropdown-trigger-left { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+    .dropdown-trigger-text { font-weight: 600; color: #1d1d1f; }
+    .dropdown-trigger-text.placeholder { color: #aaa; font-weight: 400; }
+    .dropdown-arrow { font-size: 11px; color: #aaa; transition: transform 0.15s; }
+    .dropdown-trigger.open .dropdown-arrow { transform: rotate(180deg); }
+    .dropdown-list { position: absolute; top: 100%; left: 0; right: 0; background: #ffffff; border: 1.5px solid #1d1d1f; border-top: none; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; overflow: hidden; z-index: 20; display: none; }
+    .dropdown-list.open { display: block; }
+    .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 13px 16px; cursor: pointer; border-top: 1px solid #f0f0f0; transition: background 0.1s; }
+    .dropdown-item:first-child { border-top: none; }
+    .dropdown-item:hover { background: #f5f5f7; }
+    .dropdown-item.selected { background: #f5f5f7; }
+    .dropdown-item-info { flex: 1; }
+    .dropdown-item-name { font-size: 14px; font-weight: 700; color: #1d1d1f; }
+    .dropdown-item-sub { font-size: 12px; color: #aaa; margin-top: 2px; }
+    .dropdown-check { font-size: 14px; color: #1d1d1f; display: none; }
+    .dropdown-item.selected .dropdown-check { display: block; }
+    .add-class-btn { width: 100%; padding: 16px; border-radius: 14px; border: 2px dashed #888888; background: #ffffff; color: #888888; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; margin-top: 16px; transition: all 0.12s; }
+    .add-class-btn:hover { border-color: #555; color: #555; background: #f5f5f7; }
+    .done-btn { width: 100%; padding: 15px; border-radius: 14px; border: none; background: #1d1d1f; color: #ffffff; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; margin-top: 10px; transition: opacity 0.12s; }
+    .done-btn:hover { opacity: 0.82; }
+    .save-hint { text-align: center; font-size: 12px; color: #888; margin-top: 10px; }
+    .main-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; padding-top: 0.5rem; }
+    .main-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+    .refresh-btn { font-size: 12px; color: #888; cursor: pointer; padding: 7px 14px; border: 1.5px solid #e5e5ea; border-radius: 20px; background: #fff; font-family: inherit; font-weight: 500; transition: all 0.12s; }
+    .refresh-btn:hover { background: #f5f5f7; }
+    .tab-row { display: flex; gap: 6px; margin-bottom: 16px; }
+    .tab { padding: 8px 18px; border-radius: 20px; border: 1.5px solid #e5e5ea; background: #fff; color: #888; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+    .tab.active { background: #1d1d1f; color: #fff; border-color: #1d1d1f; font-weight: 700; }
+    .card { background: #fff; border-radius: 18px; padding: 1.25rem; margin-bottom: 12px; border: 1px solid #ebebeb; }
+    .status-card { text-align: center; padding: 2.2rem 1.25rem 1.5rem; border-radius: 20px; border: 2px solid #e5e5ea; transition: border-color 0.3s; }
+    .badge { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 20px; margin-bottom: 14px; }
+    .badge-safe { background: #dcfce7; color: #166534; }
+    .badge-tight { background: #fef9c3; color: #854d0e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .badge-late { background: #e53935; color: #fff; }
+    .countdown-big { font-size: 64px; font-weight: 900; color: #1d1d1f; line-height: 1; letter-spacing: -3px; }
+    .countdown-unit { font-size: 15px; color: #aaa; margin-top: 8px; font-weight: 500; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+    .metric { background: #f5f5f7; border-radius: 14px; padding: 14px; }
+    .metric-label { font-size: 11px; color: #aaa; margin-bottom: 5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .metric-val { font-size: 16px; font-weight: 800; color: #1d1d1f; letter-spacing: -0.3px; }
+    .bus-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #f5f5f7; }
+    .bus-row:last-child { border-bottom: none; }
+    .bus-left { display: flex; align-items: center; gap: 12px; }
+    .bus-badge { width: 46px; height: 46px; border-radius: 14px; background: #f5f5f7; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: #1d1d1f; }
+    .bus-name { font-size: 15px; font-weight: 700; color: #1d1d1f; }
+    .bus-sub { font-size: 12px; color: #aaa; margin-top: 3px; }
+    .bus-right { text-align: right; white-space: nowrap; flex-shrink: 0; }
+    .bus-arr { font-size: 16px; font-weight: 800; letter-spacing: -0.5px; white-space: nowrap; }
+    .arr-soon { color: #16a34a; }
+    .arr-mid { color: #d97706; }
+    .arr-danger { color: #dc2626; }
+    .week-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #f5f5f7; }
+    .week-row:last-child { border-bottom: none; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #1d1d1f; flex-shrink: 0; }
+    .dot-done { background: #e5e5ea; }
+    .dot-active { background: #16a34a; }
+    .notif-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+    .toggle-wrap { width: 44px; height: 26px; border-radius: 13px; background: #e5e5ea; position: relative; cursor: pointer; transition: background 0.2s; }
+    .toggle-wrap.on { background: #1d1d1f; }
+    .toggle-knob { width: 22px; height: 22px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: left 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+    .toggle-wrap.on .toggle-knob { left: 20px; }
+    .no-class { text-align: center; padding: 3rem 1rem; color: #aaa; font-size: 15px; line-height: 1.8; }
+    .loading { text-align: center; padding: 1.5rem; color: #aaa; font-size: 14px; }
+    .last-updated { font-size: 11px; color: #ccc; font-weight: 500; }
+    .edit-timetable { font-size: 13px; color: #06c; cursor: pointer; font-weight: 600; }
+    .home-btn { width: 100%; padding: 15px; border-radius: 14px; border: none; background: #06c; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; margin-bottom: 12px; transition: opacity 0.12s; }
+    .home-btn:hover { opacity: 0.85; }
+    .shuttle-origin-btn { padding:8px 14px;border-radius:20px;border:2px solid #e5e5ea;background:#fff;color:#1d1d1f;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.12s; }
+    .shuttle-origin-btn.active { background:#1d1d1f;color:#fff;border-color:#1d1d1f; }
+    .shuttle-row { display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f5f5f7; }
+    .shuttle-row:last-child { border-bottom:none; }
+    .shuttle-row.past { opacity:0.3; }
+    .shuttle-row.next { background:#f0fdf4;margin:0 -8px;padding:12px 8px;border-radius:10px;border-bottom:none; }
+    .shuttle-time { font-size:16px;font-weight:700;color:#1d1d1f; }
+    .shuttle-arrive { font-size:13px;color:#0066cc;font-weight:600; }
+    .shuttle-badge { font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#dcfce7;color:#16a34a; }
+    .home-popup { background: #fff; border-radius: 24px; padding: 1.75rem 1.5rem; width: 100%; max-width: 360px; max-height: 90vh; overflow-y: auto; overflow-x: visible; }
+    .home-popup-title { font-size: 20px; font-weight: 800; color: #1d1d1f; margin-bottom: 4px; }
+    .home-popup-sub { font-size: 14px; color: #6e6e73; margin-bottom: 1.25rem; }
+    .home-bus-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #f5f5f7; }
+    .home-bus-row:last-child { border-bottom: none; }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1.5rem; }
+    .del-popup { background: #ffffff; border-radius: 24px; padding: 1.75rem 1.5rem; width: 100%; max-width: 320px; }
+    .del-popup-icon { font-size: 36px; text-align: center; margin-bottom: 12px; }
+    .del-popup-title { font-size: 18px; font-weight: 800; color: #1d1d1f; margin-bottom: 6px; text-align: center; }
+    .del-popup-sub { font-size: 14px; color: #6e6e73; margin-bottom: 1.25rem; text-align: center; line-height: 1.6; }
+    .del-popup-preview { background: #f5f5f7; border-radius: 12px; padding: 12px 16px; margin-bottom: 1.5rem; text-align: center; }
+    .del-popup-name { font-size: 15px; font-weight: 700; color: #1d1d1f; }
+    .del-popup-info { font-size: 13px; color: #888; margin-top: 4px; }
+    .del-btn-row { display: flex; gap: 8px; }
+    .del-cancel { flex: 1; padding: 14px; border-radius: 12px; border: 2px solid #d1d1d6; background: #ffffff; color: #555; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+    .del-cancel:hover { border-color: #888; }
+    .del-confirm { flex: 2; padding: 14px; border-radius: 12px; border: none; background: #e53935; color: #ffffff; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .del-confirm:hover { opacity: 0.85; }
+    .confirm-popup { background: #ffffff; border-radius: 24px; padding: 1.75rem 1.5rem; width: 100%; max-width: 340px; }
+    .confirm-title { font-size: 20px; font-weight: 800; color: #1d1d1f; margin-bottom: 4px; }
+    .confirm-sub { font-size: 14px; color: #6e6e73; margin-bottom: 1.25rem; }
+    .confirm-grid-wrap { background: #f5f5f7; border-radius: 14px; overflow: hidden; margin-bottom: 1.5rem; border: 1px solid #e5e5ea; }
+    .confirm-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .confirm-grid th { font-size: 11px; font-weight: 700; color: #888; text-align: center; padding: 8px 0; border-bottom: 1px solid #e5e5ea; background: #f5f5f7; }
+    .confirm-grid td { border: 0.5px solid #e5e5ea; height: 40px; position: relative; vertical-align: top; background: #ffffff; }
+    .confirm-grid td.time-cell { font-size: 10px; font-weight: 600; color: #aaa; text-align: center; vertical-align: middle; width: 26px; background: #f5f5f7; }
+    .confirm-btn-row { display: flex; gap: 8px; }
+    .confirm-cancel { flex: 1; padding: 14px; border-radius: 12px; border: 2px solid #d1d1d6; background: #ffffff; color: #555; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .confirm-cancel:hover { border-color: #888; }
+    .confirm-ok { flex: 2; padding: 14px; border-radius: 12px; border: none; background: #1d1d1f; color: #ffffff; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .confirm-ok:hover { opacity: 0.85; }
+  </style>
+</head>
+<body>
+
+<!-- 온보딩 -->
+<div id="screen-onboarding">
+  <div class="eyebrow">버스 알리미</div>
+  <div class="ob-title">지각은<br>이제<br><span>그만.</span></div>
+  <div class="ob-subtitle">내 수업 시간표에 맞춰<br>딱 맞는 버스를 알려드려요.</div>
+  <div class="features">
+    <div class="feature-row"><div class="feature-icon">🕐</div><div><div class="feature-text">수업 1시간 전 자동 시작</div><div class="feature-sub">모니터링을 직접 켤 필요 없어요</div></div></div>
+    <div class="feature-row"><div class="feature-icon">🚌</div><div><div class="feature-text">실시간 버스 도착 정보</div><div class="feature-sub">연세대 도착 시간 기준으로 판단</div></div></div>
+    <div class="feature-row"><div class="feature-icon">🔔</div><div><div class="feature-text">버스 3분 전 알림</div><div class="feature-sub">앱을 열지 않아도 알려드려요</div></div></div>
+  </div>
+  <button class="ob-btn" onclick="goSetup()">내 시간표 설정하기</button>
+  <div class="disclaimer">한 번만 설정하면 매일 자동으로 작동해요</div>
+</div>
+
+<!-- 설정 화면 -->
+<div id="screen-setup" class="screen">
+  <div class="setup-header">
+    <div class="setup-title">시간표 설정</div>
+    <div class="setup-sub">수업을 추가하면 바로 반영돼요</div>
+  </div>
+  <div class="grid-wrap">
+    <div class="empty-grid" id="empty-grid">아직 추가된 수업이 없어요<br>아래에서 첫 수업을 추가해보세요 👇</div>
+    <table class="grid-table" id="grid-table" style="display:none">
+      <thead><tr id="grid-head"><th class="time-col"></th></tr></thead>
+      <tbody id="grid-body"></tbody>
+    </table>
+    <div class="grid-hint" id="grid-hint" style="display:none">수업 블록을 탭하면 삭제할 수 있어요</div>
+  </div>
+  <!-- 스텝 진행바 -->
+  <div id="step-progress" style="display:flex;gap:6px;margin-bottom:20px">
+    <div class="step-dot active" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+    <div class="step-dot" id="dot-4"></div>
+  </div>
+
+  <div class="add-card" id="add-card">
+
+    <!-- STEP 1: 요일 -->
+    <div id="step-1">
+      <div class="add-card-title">어떤 요일에 수업이 있나요?</div>
+      <div class="pill-group" id="day-group">
+        <div class="pill" onclick="toggleDay(this)">월</div>
+        <div class="pill" onclick="toggleDay(this)">화</div>
+        <div class="pill" onclick="toggleDay(this)">수</div>
+        <div class="pill" onclick="toggleDay(this)">목</div>
+        <div class="pill" onclick="toggleDay(this)">금</div>
+        <div style="width:100%;height:0"></div>
+        <div class="pill" onclick="toggleDay(this)">토</div>
+        <div class="pill" onclick="toggleDay(this)">일</div>
+      </div>
+      <button class="done-btn" style="margin-top:20px" onclick="stepNext(1)">다음</button>
+    </div>
+
+    <!-- STEP 2: 시간 (요일별 반복) -->
+    <div id="step-2" style="display:none">
+      <div class="add-card-title" id="step2-title">수업 시작 시간이 언제인가요?</div>
+      <div class="time-grid" id="time-group">
+        <div class="time-btn" onclick="selectTime(this)">9:00</div>
+        <div class="time-btn" onclick="selectTime(this)">10:00</div>
+        <div class="time-btn" onclick="selectTime(this)">11:00</div>
+        <div class="time-btn" onclick="selectTime(this)">12:00</div>
+        <div class="time-btn" onclick="selectTime(this)">13:00</div>
+        <div class="time-btn" onclick="selectTime(this)">14:00</div>
+        <div class="time-btn" onclick="selectTime(this)">15:00</div>
+        <div class="time-btn" onclick="selectTime(this)">16:00</div>
+        <div class="time-btn" onclick="selectTime(this)">17:00</div>
+        <div class="time-btn" onclick="selectTime(this)">18:00</div>
+        <div class="time-btn" onclick="selectTime(this)">19:00</div>
+        <div class="time-btn" onclick="selectTime(this)">20:00</div>
+      </div>
+      <div class="custom-time-wrap">
+        <input type="number" id="custom-time-input" min="0" max="23" placeholder="직접 입력 (0~23시)" oninput="selectCustomTime(this.value)" />
+        <span>시 정각</span>
+      </div>
+      <div id="selected-time-display" style="display:none">
+        <div class="selected-time-badge">🕐 <span id="selected-time-text"></span> 선택됨</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px">
+        <button class="done-btn" style="background:#f5f5f7;color:#1d1d1f" onclick="stepBack(2)">이전</button>
+        <button class="done-btn" onclick="stepNext(2)">다음</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: 탑승 정류장 (요일별 반복) -->
+    <div id="step-3" style="display:none">
+      <div class="add-card-title" id="step3-title">어디서 버스를 타나요?</div>
+      <div class="search-wrap">
+        <div class="search-input-row">
+          <span style="font-size:15px">🔍</span>
+          <input id="stop-search" type="text" placeholder="정류장 이름 검색..." maxlength="20" oninput="onSearchInput(this.value)" autocomplete="off" />
+        </div>
+        <div class="search-results" id="search-results" style="display:none"></div>
+      </div>
+      <div id="selected-stop-wrap" style="display:none">
+        <div class="selected-stop-card">
+          <div class="selected-stop-icon">🚏</div>
+          <div class="selected-stop-info">
+            <div class="selected-stop-name" id="selected-stop-name"></div>
+            <div class="selected-stop-addr" id="selected-stop-addr"></div>
+          </div>
+          <span class="selected-stop-clear" onclick="clearStop()">변경</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px">
+        <button class="done-btn" style="background:#f5f5f7;color:#1d1d1f" onclick="stepBack(3)">이전</button>
+        <button class="done-btn" onclick="stepNext(3)">다음</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: 하차 정류장 (요일별 반복) -->
+    <div id="step-4" style="display:none">
+      <div class="add-card-title" id="step4-title">어디서 내리나요?</div>
+      <div class="dropdown-wrap">
+        <div class="dropdown-trigger" id="dest-trigger" onclick="toggleDestDropdown()">
+          <div class="dropdown-trigger-left">
+            <span id="dest-trigger-icon">🏫</span>
+            <span class="dropdown-trigger-text placeholder" id="dest-trigger-text">하차할 정류장을 선택하세요</span>
+          </div>
+          <span class="dropdown-arrow">▼</span>
+        </div>
+        <div class="dropdown-list" id="dest-list">
+          <div class="dropdown-item" onclick="selectDest(this, '연세대학교 정문', 'WJB251036044')">
+            <span style="font-size:16px">🏫</span>
+            <div class="dropdown-item-info"><div class="dropdown-item-name">연세대학교 정문</div><div class="dropdown-item-sub">30 · 34 · 34-1번 정차</div></div>
+            <span class="dropdown-check">✓</span>
+          </div>
+          <div class="dropdown-item" onclick="selectDest(this, '연세대 스포츠센터', 'WJB251036042')">
+            <span style="font-size:16px">🏫</span>
+            <div class="dropdown-item-info"><div class="dropdown-item-name">연세대 스포츠센터</div><div class="dropdown-item-sub">30 · 34 · 34-1번 정차</div></div>
+            <span class="dropdown-check">✓</span>
+          </div>
+          <div class="dropdown-item" onclick="selectDest(this, '연세대학교 학생회관', 'WJB251036045')">
+            <span style="font-size:16px">🏫</span>
+            <div class="dropdown-item-info"><div class="dropdown-item-name">연세대학교 학생회관</div><div class="dropdown-item-sub">30 · 34 · 34-1번 정차</div></div>
+            <span class="dropdown-check">✓</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px">
+        <button class="done-btn" style="background:#f5f5f7;color:#1d1d1f" onclick="stepBack(4)">이전</button>
+        <button class="add-class-btn" onclick="addClassFromStep()">추가하기</button>
+      </div>
+    </div>
+
+  </div>
+  <button class="done-btn" id="complete-btn" style="display:none;margin-top:12px" onclick="showConfirm()">완료</button>
+  <div class="save-hint">수업은 나중에 설정에서 수정할 수 있어요</div>
+</div>
+
+<!-- 메인 대시보드 -->
+<div id="screen-main" class="screen">
+  <div class="main-header">
+    <div class="main-title">버스 알리미 🚌</div>
+    <button class="refresh-btn" onclick="fetchBus()">새로고침</button>
+  </div>
+  <div class="tab-row">
+    <div class="tab active" onclick="switchTab('today',this)">오늘</div>
+    <div class="tab" onclick="switchTab('week',this)">이번 주</div>
+    <div class="tab" onclick="switchTab('settings',this)">설정</div>
+  </div>
+  <div id="tab-today">
+    <div style="display:flex;gap:10px;margin-bottom:12px">
+      <button class="home-btn" style="margin-bottom:0" onclick="openHomePopup()">🏠 집 가자!</button>
+      <button class="home-btn" style="margin-bottom:0;background:#16a34a" onclick="openShuttlePopup()">🚌 셔틀 버스</button>
+    </div>
+    <div id="no-class-msg" class="card no-class" style="display:none">오늘 수업이 없어요 😴<br><span style="font-size:13px;color:#ccc">푹 쉬세요!</span></div>
+    <div id="today-content">
+      <div class="section-label">다음 수업</div>
+      <div class="card status-card" id="status-card">
+        <div id="status-badge" class="badge badge-safe">여유</div>
+        <div class="countdown-big" id="countdown-num">--</div>
+        <div class="countdown-unit">분 후 수업 시작</div>
+        <div class="divider"></div>
+        <div class="grid2">
+          <div class="metric"><div class="metric-label">탑승 정류장</div><div class="metric-val" id="next-stop">-</div></div>
+          <div class="metric"><div class="metric-label">수업 시작</div><div class="metric-val" id="next-time">-</div></div>
+        </div>
+      </div>
+      <div class="section-label"><span>버스 도착 정보</span><span class="last-updated" id="last-updated"></span></div>
+      <div style="font-size:12px;color:#aaa;margin-bottom:6px;text-align:center">⚠️ 도착 예정 시간은 실제와 다소 차이가 날 수 있어요.</div>
+      <div class="card" id="bus-list"><div class="loading">버스 정보 불러오는 중...</div></div>
+    </div>
+  </div>
+  <div id="tab-week" style="display:none">
+    <div class="section-label">이번 주 수업</div>
+    <div class="card" id="week-list"></div>
+  </div>
+  <div id="tab-settings" style="display:none">
+    <div class="section-label">알림</div>
+    <div class="card">
+      <div class="notif-row">
+        <div><div style="font-size:15px;font-weight:700">브라우저 알림</div><div style="font-size:12px;color:#aaa;margin-top:3px">버스 3분 전 도착 시 알림</div></div>
+        <div class="toggle-wrap" id="notif-toggle" onclick="toggleNotif()"><div class="toggle-knob"></div></div>
+      </div>
+    </div>
+    <div class="section-label">만든 사람</div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;color:#1d1d1f;margin-bottom:4px">유찬영</div>
+      <div style="font-size:12px;color:#aaa">© 2026 유찬영. All rights reserved.</div>
+      <div style="font-size:12px;color:#aaa;margin-top:2px">연세대 미래캠퍼스 버스 알리미</div>
+    </div>
+    <div class="section-label">시간표</div>
+    <div class="card">
+      <div style="font-size:14px;color:#aaa;margin-bottom:12px">수업을 수정하려면 아래 버튼을 눌러주세요</div>
+      <div class="edit-timetable" onclick="goSetup()">시간표 다시 설정하기 →</div>
+    </div>
+  </div>
+</div>
+
+<!-- 셔틀 팝업 -->
+<div class="overlay" id="shuttle-overlay" style="display:none">
+  <div class="home-popup">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div class="home-popup-title">🚌 셔틀 버스</div>
+      <span style="font-size:14px;color:#aaa;cursor:pointer;font-weight:600" onclick="closeShuttlePopup()">닫기</span>
+    </div>
+    
+
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <button id="shuttle-to-btn" onclick="setShuttleMode('to')" style="flex:1;padding:10px;border-radius:10px;border:none;background:#1d1d1f;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">🏫 등교</button>
+      <button id="shuttle-from-btn" onclick="setShuttleMode('from')" style="flex:1;padding:10px;border-radius:10px;border:2px solid #e5e5ea;background:#fff;color:#1d1d1f;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">🏠 하교</button>
+    </div>
+
+    <!-- 등교 출발지 선택 -->
+    <div id="shuttle-origin-wrap">
+      <div class="step-label" style="margin-top:0">출발지</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px" id="shuttle-origin-btns">
+        <button onclick="setShuttleOrigin('여주역')" class="shuttle-origin-btn active">여주역</button>
+        <button onclick="setShuttleOrigin('만종역')" class="shuttle-origin-btn">만종역</button>
+        <button onclick="setShuttleOrigin('터미널')" class="shuttle-origin-btn">터미널</button>
+        <button onclick="setShuttleOrigin('세브란스')" class="shuttle-origin-btn">세브란스</button>
+      </div>
+    </div>
+
+    <div id="shuttle-list"></div>
+    <div style="font-size:11px;color:#aaa;text-align:center;margin-top:8px">* 교통상황에 따라 오차가 발생할 수 있어 출발 10분 전부터 기다려주세요</div>
+  </div>
+</div>
+
+<!-- 집 가자 팝업 -->
+<div class="overlay" id="home-overlay" style="display:none">
+  <div class="home-popup">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div class="home-popup-title">🏠 집 가자!</div>
+      <span style="font-size:14px;color:#aaa;cursor:pointer;font-weight:600" onclick="closeHomePopup()">닫기</span>
+    </div>
+    <div class="home-popup-sub">연세대에서 출발하는 버스 도착 정보예요</div>
+
+    <div class="step-label" style="margin-top:0">탑승 정류장</div>
+    <div class="dropdown-wrap">
+      <div class="dropdown-trigger" id="home-board-trigger" onclick="toggleHomeBoardDropdown()">
+        <div class="dropdown-trigger-left">
+          <span>🏫</span>
+          <span class="dropdown-trigger-text placeholder" id="home-board-text">탑승 정류장 선택</span>
+        </div>
+        <span class="dropdown-arrow">▼</span>
+      </div>
+      <div class="dropdown-list" id="home-board-list">
+        <div class="dropdown-item" onclick="selectHomeBoardStop(this,'연세대학교 학생회관','WJB251036041')">
+          <span style="font-size:16px">🏫</span>
+          <div class="dropdown-item-info"><div class="dropdown-item-name">연세대학교 학생회관</div><div class="dropdown-item-sub">30 · 34 · 34-1번 정차</div></div>
+          <span class="dropdown-check">✓</span>
+        </div>
+        <div class="dropdown-item" onclick="selectHomeBoardStop(this,'연세대 복지타운','WJB251036043')">
+          <span style="font-size:16px">🏫</span>
+          <div class="dropdown-item-info"><div class="dropdown-item-name">연세대 복지타운</div><div class="dropdown-item-sub">30 · 34 · 34-1번 정차</div></div>
+          <span class="dropdown-check">✓</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-label">하차 정류장 찾기</div>
+    <div class="search-wrap" id="home-search-wrap">
+      <div class="search-input-row">
+        <span style="font-size:15px">🔍</span>
+        <input id="home-stop-search" type="text" placeholder="정류장 이름 검색..." maxlength="20" oninput="onHomeSearchInput(this.value)" autocomplete="off" />
+      </div>
+      <div class="search-results" id="home-search-results" style="display:none"></div>
+    </div>
+    <div id="home-selected-stop-wrap" style="display:none">
+      <div class="selected-stop-card">
+        <div class="selected-stop-icon">🚏</div>
+        <div class="selected-stop-info">
+          <div class="selected-stop-name" id="home-selected-stop-name"></div>
+        </div>
+        <span class="selected-stop-clear" onclick="clearHomeStop()">변경</span>
+      </div>
+    </div>
+
+    <button class="done-btn" style="margin-top:16px" onclick="fetchHomeBus()">🔍 버스 조회</button>
+
+    <div id="home-bus-result" style="display:none;margin-top:16px">
+      <div class="section-label"><span>버스 도착 정보</span><span class="last-updated" id="home-last-updated"></span></div>
+      <div class="card" id="home-bus-list"></div>
+      <div style="font-size:12px;color:#aaa;text-align:center;margin-top:6px">⚠️ 도착 예정 시간은 실제와 다소 차이가 날 수 있어요.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 삭제 팝업 -->
+<div class="overlay" id="delete-overlay" style="display:none">
+  <div class="del-popup">
+    <div class="del-popup-icon">🗑️</div>
+    <div class="del-popup-title">수업을 삭제할까요?</div>
+    <div class="del-popup-sub">삭제하면 시간표에서 사라져요</div>
+    <div class="del-popup-preview">
+      <div class="del-popup-name" id="delete-class-name"></div>
+      <div class="del-popup-info" id="delete-class-info"></div>
+    </div>
+    <div class="del-btn-row">
+      <button class="del-cancel" onclick="closeDelete()">취소</button>
+      <button class="del-confirm" onclick="confirmDelete()">🗑️ 삭제하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 완료 확인 팝업 -->
+<div class="overlay" id="confirm-overlay" style="display:none">
+  <div class="confirm-popup">
+    <div class="confirm-title">이대로 진행할까요?</div>
+    <div class="confirm-sub">등록된 시간표를 확인해주세요</div>
+    <div class="confirm-grid-wrap">
+      <table class="confirm-grid">
+        <thead><tr id="popup-head"></tr></thead>
+        <tbody id="popup-body"></tbody>
+      </table>
+    </div>
+    <div class="confirm-btn-row">
+      <button class="confirm-cancel" onclick="closeConfirm()">다시 수정</button>
+      <button class="confirm-ok" onclick="saveAndGo()">네, 시작하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAY_NAMES = ['일','월','화','수','목','금','토'];
+const ALL_DAYS = ['월','화','수','목','금','토','일'];
+const COLORS = ['c0','c1','c2','c3','c4','c5'];
+const YONSEI_BUSES = ['30', '34', '34-1'];
+
+// 하차 정류장 nodeId 매핑
+const DEST_NODE_IDS = {
+  '연세대학교 정문': 'WJB251036044',
+  '연세대 스포츠센터': 'WJB251036042',
+  '연세대학교 학생회관': 'WJB251036045'
+};
+
+let selectedDays = [], selectedTime = null, selectedStop = null, selectedDest = null;
+let classes = JSON.parse(localStorage.getItem('busapp_classes') || '[]');
+let notifOn = localStorage.getItem('busapp_notif') === 'true';
+let colorIdx = 0, searchTimer = null, deleteTargetIdx = null;
+
+function init() {
+  if (classes.length > 0) {
+    showScreen('main');
+    updateToday(); renderWeek();
+    if (notifOn) document.getElementById('notif-toggle').classList.add('on');
+    setInterval(updateCountdown, 1000);
+    setInterval(() => { if (getNextClass()) fetchBus(); }, 30000);
+  } else {
+    showScreen('onboarding');
+  }
+}
+
+function showScreen(name) {
+  document.getElementById('screen-onboarding').style.display = 'none';
+  document.getElementById('screen-setup').style.display = 'none';
+  document.getElementById('screen-main').style.display = 'none';
+  if (name === 'onboarding') {
+    document.getElementById('screen-onboarding').style.display = 'flex';
+  } else {
+    const el = document.getElementById('screen-' + name);
+    el.style.display = 'block';
+    el.classList.add('active');
+  }
+}
+
+function goSetup() {
+  goToStep(1);
+  document.getElementById('screen-onboarding').style.display = 'none';
+  document.getElementById('screen-main').style.display = 'none';
+  document.getElementById('screen-setup').style.display = 'block';
+  renderGrid();
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['today','week','settings'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+  });
+  if (name === 'today') updateToday();
+}
+
+function toggleDestDropdown() {
+  document.getElementById('dest-trigger').classList.toggle('open');
+  document.getElementById('dest-list').classList.toggle('open');
+}
+
+function selectDest(el, name, nodeId) {
+  selectedDest = { name, nodeId };
+  document.querySelectorAll('.dropdown-item').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('dest-trigger-text').textContent = name;
+  document.getElementById('dest-trigger-text').classList.remove('placeholder');
+  document.getElementById('dest-trigger').classList.remove('open');
+  document.getElementById('dest-trigger').dataset.id = nodeId;
+  document.getElementById('dest-list').classList.remove('open');
+}
+
+const STOPS_DB = [
+  {id:'WJB251068301',name:'장양리 차고지'},{id:'WJB251031057',name:'원대'},
+  {id:'WJB251068358',name:'장양삼거리'},{id:'WJB251031039',name:'소초농협앞'},
+  {id:'WJB251031054',name:'영진아파트'},{id:'WJB251063024',name:'KGC인삼공사원주공장'},
+  {id:'WJB251063032',name:'한국도로공사'},{id:'WJB251063028',name:'우성아파트'},
+  {id:'WJB251061006',name:'북원중학교'},{id:'WJB251063041',name:'태장2동'},
+  {id:'WJB251063060',name:'한일주유소'},{id:'WJB251061023',name:'북원교'},
+  {id:'WJB251061032',name:'우리병원'},{id:'WJB251061035',name:'우산119안전센터'},
+  {id:'WJB251061019',name:'동보아파트'},{id:'WJB251061045',name:'진광중고등학교'},
+  {id:'WJB251061029',name:'상지대학교'},{id:'WJB251061041',name:'우산초교'},
+  {id:'WJB251061021',name:'동우아파트'},{id:'WJB251061049',name:'한라비발디후문'},
+  {id:'WJB251061047',name:'한라비발디2차정문'},{id:'WJB251060016',name:'단계현대아파트'},
+  {id:'WJB251060019',name:'단계현진아파트'},{id:'WJB251060021',name:'롯데아파트'},
+  {id:'WJB251060002',name:'e편한세상아파트'},{id:'WJB251060030',name:'금불사거리'},
+  {id:'WJB251060036',name:'시외.고속버스터미널'},{id:'WJB251060040',name:'원주교도소'},
+  {id:'WJB251067016',name:'베스파타운'},{id:'WJB251068404',name:'뜨란채'},
+  {id:'WJB251068102',name:'부영아파트사거리'},{id:'WJB251067001',name:'대성고등학교'},
+  {id:'WJB251067028',name:'이마트'},{id:'WJB251067037',name:'행가리'},
+  {id:'WJB251068640',name:'마재길'},{id:'WJB251068639',name:'원주역(하차전용)'},
+  {id:'WJB251068585',name:'원주역(흥업방면)(승차전용)'},{id:'WJB251068641',name:'마재길'},
+  {id:'WJB251067035',name:'합포원'},{id:'WJB251036051',name:'육민관고등학교'},
+  {id:'WJB251036053',name:'자감교(한라대 입구)'},{id:'WJB251068099',name:'흥업사거리'},
+  {id:'WJB251036024',name:'보촌'},{id:'WJB251036013',name:'두산위브정문'},
+  {id:'WJB251036023',name:'벌밤골'},{id:'WJB251036019',name:'무수막마을'},
+  {id:'WJB251036035',name:'세동마을'},{id:'WJB251061050',name:'현대자동차(상공회의소)'},
+  {id:'WJB251061013',name:'강원정비기술학원'},{id:'WJB251061039',name:'우산철교(폴리텍대학)'},
+  {id:'WJB251058001',name:'단계사거리'},{id:'WJB251060010',name:'꿈드림새마을금고'},
+  {id:'WJB251060015',name:'단계은행아파트'},{id:'WJB251060047',name:'옛합동청사'},
+  {id:'WJB251060035',name:'서원주유소'},{id:'WJB251057003',name:'국제아파트'},
+  {id:'WJB251057008',name:'학성중학교정문'},{id:'WJB251057001',name:'YWCA'},
+  {id:'WJB251057007',name:'지하상가'},{id:'WJB251057006',name:'원일로 중앙시장'},
+  {id:'WJB251051002',name:'강원감영'},{id:'WJB251051001',name:'KBS방송국'},
+  {id:'WJB251054004',name:'남원로남부시장'},{id:'WJB251054010',name:'대성현대아파트'},
+  {id:'WJB251054035',name:'향교입구'},{id:'WJB251054036',name:'젊음의광장사거리'},
+  {id:'WJB251054020',name:'원주의료원'},{id:'WJB251054012',name:'도영쇼핑'},
+  {id:'WJB251054006',name:'단구은행아파트'},{id:'WJB251054005',name:'단구2차아파트'},
+  {id:'WJB251054017',name:'원주시시설관리공단'},{id:'WJB251054024',name:'청구아파트'},
+  {id:'WJB251054013',name:'동보노빌리티입구'},{id:'WJB251037045',name:'오페라웨딩홀'},
+  {id:'WJB251068098',name:'남송'},{id:'WJB251037027',name:'변판서골'},
+  {id:'WJB251037035',name:'아랫거리'},{id:'WJB251037002',name:'거장아파트'},
+  {id:'WJB251037030',name:'서곡삼거리'},{id:'WJB251036002',name:'국립강릉원주대학교'},
+  {id:'WJB251036049',name:'육민관중.고등학교'},{id:'WJB251000130',name:'흥업사거리'},
+  {id:'WJB251068594',name:'연세대삼거리'},{id:'WJB251068592',name:'은행정마을'},
+  {id:'WJB251068593',name:'은행정마을'},
+];
+
+function onSearchInput(val) {
+  const results = document.getElementById('search-results');
+  if (val.length < 1) { results.style.display = 'none'; return; }
+  const query = val.trim();
+  const ALIAS = {
+    '이마트': 'E-마트', '이 마트': 'E-마트',
+    '원주역': '원주역(흥업방면)(승차전용)',
+    '고속버스터미널': '시외.고속버스터미널', '버스터미널': '시외.고속버스터미널', '터미널': '시외.고속버스터미널',
+    '한라대': '자감교(한라대 입구)',
+    '폴리텍': '우산철교(폴리텍대학)',
+    '강릉원주대': '국립강릉원주대학교',
+    '상지대': '상지대학교',
+    '한라비발디': '한라비발디2차정문',
+  };
+  const aliasQuery = ALIAS[query] || query;
+  const matched = STOPS_DB.filter(s => s.name.includes(aliasQuery) || s.name.includes(query)).slice(0, 8);
+  if (!matched.length) {
+    results.style.display = 'block';
+    results.innerHTML = '<div class="search-loading">검색 결과가 없어요</div>';
+    return;
+  }
+  results.style.display = 'block';
+  results.innerHTML = matched.map(s => `
+    <div class="search-item" onclick="selectStop('${s.name}','${s.id}')">
+      <div class="search-item-icon">🚏</div>
+      <div><div class="search-item-name">${s.name}</div></div>
+    </div>`).join('');
+}
+
+async function searchStop(query) {}
+
+function selectStop(name, id) {
+  selectedStop = { name, id };
+  document.getElementById('stop-search').value = '';
+  document.getElementById('search-results').style.display = 'none';
+  document.getElementById('selected-stop-name').textContent = name;
+  document.getElementById('selected-stop-name').dataset.id = id;
+  document.getElementById('selected-stop-addr').textContent = name;
+  document.getElementById('selected-stop-wrap').style.display = 'block';
+}
+
+function clearStop() {
+  selectedStop = null;
+  document.getElementById('selected-stop-wrap').style.display = 'none';
+  document.getElementById('stop-search').value = '';
+}
+
+function selectTime(el) {
+  document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedTime = el.textContent;
+  document.getElementById('custom-time-input').value = '';
+  updateTimeDisplay(selectedTime);
+}
+
+function selectCustomTime(val) {
+  const h = parseInt(val);
+  if (isNaN(h) || h < 0 || h > 23) return;
+  document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+  selectedTime = h + ':00';
+  updateTimeDisplay(selectedTime);
+}
+
+function updateTimeDisplay(time) {
+  const display = document.getElementById('selected-time-display');
+  const text = document.getElementById('selected-time-text');
+  if (time) { display.style.display = 'block'; text.textContent = time; }
+  else { display.style.display = 'none'; }
+}
+
+function getGridRange() {
+  const hours = classes.map(c => parseInt(c.time));
+  return { minH: Math.max(0, Math.min(...hours) - 1), maxH: Math.max(...hours) };
+}
+function getUsedDays() {
+  const used = new Set();
+  classes.forEach(c => c.days.forEach(d => used.add(d)));
+  return ALL_DAYS.filter(d => used.has(d));
+}
+
+function renderGrid() {
+  if (!classes.length) {
+    document.getElementById('empty-grid').style.display = 'block';
+    document.getElementById('grid-table').style.display = 'none';
+    document.getElementById('grid-hint').style.display = 'none';
+    return;
+  }
+  document.getElementById('empty-grid').style.display = 'none';
+  document.getElementById('grid-table').style.display = 'table';
+  document.getElementById('grid-hint').style.display = 'block';
+  const { minH, maxH } = getGridRange();
+  const days = getUsedDays();
+  document.getElementById('grid-head').innerHTML = `<th class="time-col"></th>` + days.map(d => `<th>${d}</th>`).join('');
+  let rows = '';
+  for (let h = minH; h <= maxH; h++) {
+    rows += `<tr><td class="time-cell">${h}</td>` + days.map(d => `<td id="cell-${d}-${h}"></td>`).join('') + `</tr>`;
+  }
+  document.getElementById('grid-body').innerHTML = rows;
+  classes.forEach((c, idx) => {
+    const h = parseInt(c.time);
+    c.days.forEach(d => {
+      const cell = document.getElementById(`cell-${d}-${h}`);
+      if (!cell) return;
+      cell.innerHTML = `<div class="class-block ${c.color}" onclick="openDelete(${idx})"><div class="class-block-name">${c.name || c.stop}</div><div class="class-block-stop">${c.stop}</div></div>`;
+    });
+  });
+}
+
+function openDelete(idx) {
+  deleteTargetIdx = idx;
+  const c = classes[idx];
+  document.getElementById('delete-class-name').textContent = c.name || c.stop;
+  document.getElementById('delete-class-info').textContent = c.days.join(', ') + ' · ' + c.time + ' · ' + c.stop;
+  document.getElementById('delete-overlay').style.display = 'flex';
+}
+function closeDelete() { deleteTargetIdx = null; document.getElementById('delete-overlay').style.display = 'none'; }
+function confirmDelete() {
+  if (deleteTargetIdx === null) return;
+  classes.splice(deleteTargetIdx, 1);
+  closeDelete(); renderGrid();
+}
+
+function toggleDay(el) {
+  el.classList.toggle('active');
+  const v = el.textContent;
+  selectedDays = el.classList.contains('active') ? [...selectedDays, v] : selectedDays.filter(d => d !== v);
+}
+
+function addClass() {
+  if (!selectedDays.length || !selectedTime) { alert('요일과 시간을 선택해주세요!'); return; }
+  if (!selectedStop) { alert('탑승 정류장을 선택해주세요!'); return; }
+  if (!selectedDest) { alert('하차 정류장을 선택해주세요!'); return; }
+  const nameEl = document.getElementById('class-name-input');
+  const name = nameEl ? nameEl.value.trim() : '';
+  classes.push({ days: [...selectedDays], time: selectedTime, name, stop: selectedStop.name, nodeId: selectedStop.id, dest: selectedDest.name, destNodeId: selectedDest.nodeId, color: COLORS[colorIdx % COLORS.length] });
+  colorIdx++;
+  renderGrid();
+  document.querySelectorAll('#day-group .pill').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+  const nameElC = document.getElementById('class-name-input');
+  if (nameElC) nameElC.value = '';
+  const customTimeEl = document.getElementById('custom-time-input');
+  if (customTimeEl) customTimeEl.value = '';
+  document.getElementById('selected-time-display').style.display = 'none';
+  clearStop();
+  selectedDest = null;
+  document.getElementById('dest-trigger-text').textContent = '하차할 정류장을 선택하세요';
+  document.getElementById('dest-trigger-text').classList.add('placeholder');
+  document.querySelectorAll('.dropdown-item').forEach(i => i.classList.remove('selected'));
+  selectedDays = []; selectedTime = null;
+}
+
+function buildConfirmTable() {
+  if (!classes.length) return;
+  const { minH, maxH } = getGridRange();
+  const days = getUsedDays();
+  document.getElementById('popup-head').innerHTML = `<th style="width:26px"></th>` + days.map(d => `<th>${d}</th>`).join('');
+  let rows = '';
+  for (let h = minH; h <= maxH; h++) {
+    rows += `<tr><td class="time-cell">${h}</td>` + days.map(d => `<td id="pop-${d}-${h}"></td>`).join('') + `</tr>`;
+  }
+  document.getElementById('popup-body').innerHTML = rows;
+  classes.forEach(c => {
+    const h = parseInt(c.time);
+    c.days.forEach(d => {
+      const cell = document.getElementById(`pop-${d}-${h}`);
+      if (!cell) return;
+      cell.innerHTML = `<div class="class-block ${c.color}" style="position:absolute;inset:2px;border-radius:6px;padding:4px 5px;display:flex;align-items:center"><div style="font-size:10px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${c.name || c.stop}</div></div>`;
+    });
+  });
+}
+function showConfirm() {
+  if (!classes.length) { alert('수업을 먼저 추가해주세요!'); return; }
+  document.getElementById('confirm-overlay').style.display = 'flex';
+  setTimeout(buildConfirmTable, 50);
+}
+function closeConfirm() { document.getElementById('confirm-overlay').style.display = 'none'; }
+function saveAndGo() {
+  localStorage.setItem('busapp_classes', JSON.stringify(classes));
+  closeConfirm();
+  showScreen('main');
+  if (notifOn) document.getElementById('notif-toggle').classList.add('on');
+  updateToday(); renderWeek();
+  setInterval(updateCountdown, 1000);
+  setInterval(() => { if (getNextClass()) fetchBus(); }, 30000);
+}
+
+function getNextClass() {
+  const now = new Date();
+  const todayName = DAY_NAMES[now.getDay()];
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  let candidates = [];
+  for (const c of classes) {
+    if (c.days.includes(todayName)) {
+      const [h] = c.time.split(':').map(Number);
+      const diff = h * 60 - nowMin;
+      if (diff > 0) candidates.push({ ...c, diff });
+    }
+  }
+  if (!candidates.length) return null;
+  return candidates.sort((a, b) => a.diff - b.diff)[0];
+}
+
+function updateToday() {
+  const next = getNextClass();
+  if (!next) {
+    document.getElementById('no-class-msg').style.display = 'block';
+    document.getElementById('today-content').style.display = 'none';
+    return;
+  }
+  document.getElementById('no-class-msg').style.display = 'none';
+  document.getElementById('today-content').style.display = 'block';
+  document.getElementById('next-stop').textContent = next.stop;
+  document.getElementById('next-time').textContent = next.time;
+  updateCountdown();
+  // 2시간 전부터 모니터링 시작
+  if (next.diff <= 120) fetchBus();
+}
+
+function updateCountdown() {
+  const next = getNextClass();
+  if (!next) return;
+  const min = next.diff;
+  document.getElementById('countdown-num').textContent = min;
+  // 카운트다운은 수업까지 남은 시간 표시 (상태 배지는 fetchBus에서 업데이트)
+}
+
+function getStatusFromDestArrival(destArrMin, classMin) {
+  // 연세대 도착 후 수업까지 남는 시간
+  const remain = classMin - destArrMin;
+  if (remain >= 15) return 'safe';
+  if (remain >= 5) return 'tight';
+  if (remain >= 0) return 'danger';
+  return 'late';
+}
+
+function updateStatusCard(status) {
+  const badge = document.getElementById('status-badge');
+  const card = document.getElementById('status-card');
+  const map = {
+    safe:   { text: '여유',      cls: 'badge-safe',   border: '#bbf7d0' },
+    tight:  { text: '빠듯',      cls: 'badge-tight',  border: '#fde68a' },
+    danger: { text: '위험',      cls: 'badge-danger', border: '#fecaca' },
+    late:   { text: '지각 확실', cls: 'badge-late',   border: '#e53935' },
+  };
+  const s = map[status] || map.safe;
+  badge.className = 'badge ' + s.cls;
+  badge.textContent = s.text;
+  card.style.borderColor = s.border;
+}
+
+async function fetchBus() {
+  const next = getNextClass();
+  if (!next) return;
+  const list = document.getElementById('bus-list');
+  list.innerHTML = '<div class="loading">불러오는 중...</div>';
+  try {
+    const destNodeId = next.destNodeId || DEST_NODE_IDS[next.dest] || '';
+    const res = await fetch(`/api/bus?cityCode=32020&nodeId=${next.nodeId}&destNodeId=${destNodeId}`);
+    const data = await res.json();
+    const items = data?.response?.body?.items?.item;
+    if (!items) { list.innerHTML = '<div class="loading">도착 정보가 없어요</div>'; return; }
+    const arr = Array.isArray(items) ? items : [items];
+    if (!arr.length) { list.innerHTML = '<div class="loading">운행 중인 버스가 없어요</div>'; return; }
+
+    const [classH] = next.time.split(':').map(Number);
+    const classMin = classH * 60;
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    // 학교에 가장 빨리 도착하는 버스 기준으로 상태카드 업데이트
+    const busesWithDest = arr.filter(b => b.destArrtime != null);
+    if (busesWithDest.length > 0) {
+      const fastestBus = busesWithDest.reduce((a, b) => a.destArrtime < b.destArrtime ? a : b);
+      const destArrMin = nowMin + Math.round(fastestBus.destArrtime / 60);
+      updateStatusCard(getStatusFromDestArrival(destArrMin, classMin));
+    } else {
+      const remain = next.diff;
+      if (remain >= 25) updateStatusCard('safe');
+      else if (remain >= 15) updateStatusCard('tight');
+      else if (remain >= 5) updateStatusCard('danger');
+      else updateStatusCard('late');
+    }
+
+    // arrtime 기준 정렬
+    arr.sort((a, b) => a.arrtime - b.arrtime);
+    list.innerHTML = arr.slice(0, 5).map(bus => {
+      const boardMin = Math.round(bus.arrtime / 60); // 탑승 정류장 도착까지
+      let statusText = '', statusClass = '', arrClass = '';
+
+      if (bus.destArrtime != null) {
+        const destArrMin = nowMin + Math.round(bus.destArrtime / 60);
+        const remain = classMin - destArrMin;
+        if (remain >= 15) { statusText = '여유'; statusClass = 'badge-safe'; arrClass = 'arr-soon'; }
+        else if (remain >= 5) { statusText = '빠듯'; statusClass = 'badge-tight'; arrClass = 'arr-mid'; }
+        else if (remain >= 0) { statusText = '위험'; statusClass = 'badge-danger'; arrClass = 'arr-danger'; }
+        else { statusText = '지각'; statusClass = 'badge-late'; arrClass = 'arr-danger'; }
+      } else {
+        // destArrtime 없으면 기존 방식 fallback
+        const remain = next.diff - boardMin;
+        if (remain >= 20) { statusText = '여유'; statusClass = 'badge-safe'; arrClass = 'arr-soon'; }
+        else if (remain >= 10) { statusText = '빠듯'; statusClass = 'badge-tight'; arrClass = 'arr-mid'; }
+        else if (remain >= 0) { statusText = '위험'; statusClass = 'badge-danger'; arrClass = 'arr-danger'; }
+        else { statusText = '지각'; statusClass = 'badge-late'; arrClass = 'arr-danger'; }
+      }
+
+      // 학교 도착 예상 시간 계산
+      let destLine = '';
+      if (bus.destArrtime != null) {
+        const destArrTotalMin = nowMin + Math.round(bus.destArrtime / 60);
+        const destH = Math.floor(destArrTotalMin / 60) % 24;
+        const destM = String(destArrTotalMin % 60).padStart(2, '0');
+        destLine = `학교 도착 예상: ${destH}:${destM}`;
+      }
+
+      return `<div class="bus-row">
+        <div class="bus-left">
+          <div class="bus-badge">${bus.routeno}</div>
+          <div>
+            <div class="bus-name">${bus.routeno}번</div>
+            <div class="bus-sub">${next.stop} · ${bus.arrprevstationcnt}정거장 전</div>
+            ${destLine ? `<div class="bus-sub" style="margin-top:2px;color:#06c;font-weight:600">${destLine}</div>` : ''}
+          </div>
+        </div>
+        <div class="bus-right">
+          <div class="bus-arr ${arrClass}">${boardMin === 0 ? '곧 도착' : boardMin + '분 후'}</div>
+          <div style="margin-top:5px"><span class="badge ${statusClass}" style="font-size:11px;padding:3px 10px">${statusText}</span></div>
+        </div>
+      </div>`;
+    }).join('');
+
+    const nowT = new Date();
+    document.getElementById('last-updated').textContent = `${nowT.getHours()}:${String(nowT.getMinutes()).padStart(2,'0')} 업데이트`;
+    if (notifOn) checkNotif(arr, next.diff);
+  } catch(e) {
+    list.innerHTML = '<div class="loading">버스 정보를 불러오지 못했어요</div>';
+  }
+}
+
+function checkNotif(buses, nextMin) {
+  if (Notification.permission !== 'granted') return;
+  buses.forEach(bus => {
+    const arrMin = Math.round(bus.arrtime / 60);
+    if (arrMin <= 3 && nextMin - arrMin >= 10) {
+      new Notification('버스 알리미 🚌', { body: `${bus.routeno}번 버스 3분 후 도착! 지금 나가면 여유있어요.` });
+    }
+  });
+}
+
+function toggleNotif() {
+  const t = document.getElementById('notif-toggle');
+  if (!notifOn) {
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') { notifOn = true; t.classList.add('on'); localStorage.setItem('busapp_notif','true'); }
+    });
+  } else {
+    notifOn = false; t.classList.remove('on'); localStorage.setItem('busapp_notif','false');
+  }
+}
+
+function renderWeek() {
+  const now = new Date();
+  const todayName = DAY_NAMES[now.getDay()];
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const el = document.getElementById('week-list');
+  if (!classes.length) { el.innerHTML = '<div class="loading">등록된 수업이 없어요</div>'; return; }
+  const order = ['월','화','수','목','금','토','일'];
+  let rows = [];
+  for (const day of order) {
+    for (const c of classes) {
+      if (c.days.includes(day)) {
+        const [h] = c.time.split(':').map(Number);
+        const isDone = day === todayName && h * 60 < nowMin;
+        const isNow = day === todayName && !isDone;
+        rows.push({ day, time: c.time, stop: c.stop, name: c.name, isDone, isNow });
+      }
+    }
+  }
+  el.innerHTML = rows.map(r => `
+    <div class="week-row">
+      <div class="dot ${r.isDone?'dot-done':r.isNow?'dot-active':''}"></div>
+      <div>
+        <div style="font-size:14px;font-weight:${r.isNow?'700':'500'};color:${r.isDone?'#ccc':'#1d1d1f'};${r.isDone?'text-decoration:line-through':''}">
+          ${r.day} ${r.time}${r.name ? ' · ' + r.name : ''}
+        </div>
+        ${r.isNow?'<div style="font-size:12px;color:#16a34a;margin-top:2px;font-weight:600">모니터링 중</div>':''}
+      </div>
+    </div>`).join('');
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#home-search-wrap')) document.getElementById('home-search-results').style.display = 'none';
+  if (!e.target.closest('#home-board-trigger') && !e.target.closest('#home-board-list')) {
+    document.getElementById('home-board-trigger').classList.remove('open');
+    document.getElementById('home-board-list').classList.remove('open');
+  }
+  if (!e.target.closest('.search-wrap')) document.getElementById('search-results').style.display = 'none';
+  if (!e.target.closest('.dropdown-wrap')) {
+    document.getElementById('dest-trigger').classList.remove('open');
+    document.getElementById('dest-list').classList.remove('open');
+  }
+});
+
+
+
+// ── 셔틀 버스 ──
+const SHUTTLE_DATA = {
+  to: {
+    '여주역': [
+      {depart:'07:15',car:'1호차',stops:{터미널:'07:50',무실동:'07:54',원주역:'08:12',매지리:'08:18'},arrive:'08:20'},
+      {depart:'07:30',car:'2호차',stops:{터미널:'08:05',무실동:'08:08',원주역:'08:15',매지리:'08:32'},arrive:'08:35'},
+      {depart:'12:15',car:'3호차',stops:{},arrive:'12:50',direct:true},
+      {depart:'14:25',car:'1호차',stops:{},arrive:'15:00',direct:true},
+      {depart:'17:50',car:'2호차',stops:{},arrive:'18:30',direct:true},
+    ],
+    '만종역': [
+      {depart:'08:20',car:'3호차',stops:{터미널:'08:31',무실동:'08:35',매지리:'08:47'},arrive:'08:50'},
+      {depart:'09:20',car:'2호차',stops:{터미널:'09:30',무실동:'09:33',매지리:'09:40'},arrive:'09:42'},
+    ],
+    '터미널': [
+      {depart:'14:30',car:'4호차',stops:{무실동:'14:35',매지리:'14:43'},arrive:'14:45'},
+      {depart:'15:40',car:'3호차',stops:{무실동:'15:45',매지리:'15:53'},arrive:'15:55'},
+      {depart:'17:15',car:'3호차',stops:{무실동:'17:20',매지리:'17:28'},arrive:'17:30'},
+      {depart:'18:00',car:'4호차',stops:{원주역:'18:10'},arrive:'18:20'},
+      {depart:'19:40',car:'4호차',stops:{원주역:'19:48'},arrive:'20:00',weekend:true},
+      {depart:'20:40',car:'4호차',stops:{원주역:'20:48'},arrive:'21:00'},
+    ],
+    '세브란스': [
+      {depart:'12:50',car:'4호차',stops:{터미널:'12:53',무실동:'12:55',매지리:'13:03'},arrive:'13:05'},
+      {depart:'16:50',car:'4호차',stops:{터미널:'16:53',무실동:'16:55',매지리:'17:03'},arrive:'17:05'},
+      {depart:'17:50',car:'4호차',stops:{터미널:'17:53',무실동:'17:55',매지리:'18:03'},arrive:'18:05'},
+    ],
+  },
+  from: [
+    {depart:'12:05',car:'4호차',stops:{매지리:'12:10',원주역:'12:15',무실동:'12:20',터미널:'12:25',세브란스:'12:30'}},
+    {depart:'13:00',car:'1호차',stops:{매지리:'13:05',무실동:'13:15',터미널:'13:20',여주역:'13:50'}},
+    {depart:'14:00',car:'4호차',stops:{매지리:'14:05',원주역:'14:10',무실동:'14:15',터미널:'14:20'}},
+    {depart:'15:00',car:'3호차',stops:{매지리:'15:05',원주역:'15:10',무실동:'15:15',터미널:'15:20'}},
+    {depart:'16:00',car:'1호차',stops:{매지리:'16:05',원주역:'16:10',무실동:'16:15',터미널:'16:20'}},
+    {depart:'16:10',car:'4호차',stops:{매지리:'16:15',무실동:'16:25',터미널:'16:30',세브란스:'16:30'}},
+    {depart:'16:50',car:'3호차',stops:{매지리:'16:55',원주역:'17:00',무실동:'17:05',터미널:'17:10'}},
+    {depart:'17:00',car:'2호차',stops:{여주역:'17:30'},direct:true},
+    {depart:'17:15',car:'4호차',stops:{매지리:'17:20',무실동:'17:30',터미널:'17:35',세브란스:'17:40'}},
+    {depart:'17:50',car:'3호차',stops:{매지리:'17:55',만종역:'18:10','여주역(목요일만)':'18:40'}},
+    {depart:'18:45',car:'4호차',stops:{매지리:'18:50',원주역:'18:55',무실동:'19:00',터미널:'19:05'},weekend:true},
+    {depart:'20:05',car:'4호차',stops:{매지리:'20:10',원주역:'20:15',무실동:'20:20',터미널:'20:25'},weekend:true},
+  ]
+};
+
+let shuttleMode = 'to';
+let shuttleOrigin = '여주역';
+
+function openShuttlePopup() {
+  document.getElementById('shuttle-overlay').style.display = 'flex';
+  renderShuttle();
+}
+function closeShuttlePopup() {
+  document.getElementById('shuttle-overlay').style.display = 'none';
+}
+function setShuttleMode(mode) {
+  shuttleMode = mode;
+  document.getElementById('shuttle-to-btn').style.background = mode === 'to' ? '#1d1d1f' : '#fff';
+  document.getElementById('shuttle-to-btn').style.color = mode === 'to' ? '#fff' : '#1d1d1f';
+  document.getElementById('shuttle-to-btn').style.border = mode === 'to' ? 'none' : '2px solid #e5e5ea';
+  document.getElementById('shuttle-from-btn').style.background = mode === 'from' ? '#1d1d1f' : '#fff';
+  document.getElementById('shuttle-from-btn').style.color = mode === 'from' ? '#fff' : '#1d1d1f';
+  document.getElementById('shuttle-from-btn').style.border = mode === 'from' ? 'none' : '2px solid #e5e5ea';
+  document.getElementById('shuttle-origin-wrap').style.display = mode === 'to' ? 'block' : 'none';
+  renderShuttle();
+}
+function setShuttleOrigin(origin) {
+  shuttleOrigin = origin;
+  document.querySelectorAll('.shuttle-origin-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === origin);
+  });
+  renderShuttle();
+}
+function timeToMin(t) {
+  if (!t || t === 'X') return null;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+function renderShuttle() {
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const isWeekendToday = [0, 6].includes(now.getDay());
+  const list = document.getElementById('shuttle-list');
+
+  if (shuttleMode === 'to') {
+    const schedules = SHUTTLE_DATA.to[shuttleOrigin] || [];
+    let nextFound = false;
+    list.innerHTML = schedules.map(s => {
+      const departMin = timeToMin(s.depart);
+      if (s.weekend && !isWeekendToday) return ''; // 평일에 주말 버스 숨기기
+      const isPast = departMin < nowMin;
+      const isNext = !isPast && !nextFound;
+      if (isNext) nextFound = true;
+
+      let stopsHtml = '';
+      if (s.direct) {
+        stopsHtml = '<div style="font-size:12px;color:#aaa">(직통)</div>';
+      } else {
+        const stopEntries = Object.entries(s.stops).filter(([k,v]) => v !== 'X');
+        if (stopEntries.length) {
+          stopsHtml = `<div style="font-size:11px;color:#aaa;margin-top:2px">${stopEntries.map(([k,v]) => `${k} ${v}`).join(' → ')}</div>`;
+        }
+      }
+
+      return `<div class="shuttle-row ${isPast ? 'past' : isNext ? 'next' : ''}">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="shuttle-time">${s.depart}</span>
+            ${isNext ? '<span class="shuttle-badge">다음 셔틀</span>' : ''}
+            ${s.car ? `<span style="font-size:11px;color:#aaa">${s.car}</span>` : ''}
+            ${s.weekend ? '<span style="font-size:11px;color:#d97706;font-weight:600">주말전용</span>' : ''}
+          </div>
+          ${stopsHtml}
+        </div>
+        <span class="shuttle-arrive">학교 ${s.arrive}</span>
+      </div>`;
+    }).join('');
+    if (!schedules.length) list.innerHTML = '<div class="loading">운행 정보가 없어요</div>';
+  } else {
+    // 하교
+    let nextFound = false;
+    list.innerHTML = SHUTTLE_DATA.from.map(s => {
+      const departMin = timeToMin(s.depart);
+      if (s.weekend && !isWeekendToday) return '';
+      const isPast = departMin < nowMin;
+      const isNext = !isPast && !nextFound;
+      if (isNext) nextFound = true;
+
+      if (s.weekend && !isWeekendToday) return ''; // 평일에 주말 버스 숨기기
+      const stopEntries = s.direct
+        ? [['여주역', s.여주역]]
+        : Object.entries(s.stops).filter(([k,v]) => v !== 'X' && v);
+
+      return `<div class="shuttle-row ${isPast ? 'past' : isNext ? 'next' : ''}">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="shuttle-time">학교 ${s.depart}</span>
+            ${isNext ? '<span class="shuttle-badge">다음 셔틀</span>' : ''}
+            ${s.car ? `<span style="font-size:11px;color:#aaa">${s.car}</span>` : ''}
+            ${s.weekend ? '<span style="font-size:11px;color:#d97706;font-weight:600">주말전용</span>' : ''}
+            ${s.note ? `<span style="font-size:11px;color:#d97706;font-size:11px">${s.note}</span>` : ''}
+          </div>
+          ${stopEntries.length ? `<div style="font-size:11px;color:#aaa;margin-top:2px">${stopEntries.map(([k,v]) => `${k} ${v}`).join(' → ')}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+
+// ── 스텝 네비게이션 ──
+let currentStep = 1;
+let currentDayIndex = 0;
+let daySchedules = {}; // {월: {time, stop, stopId, dest, destId}, ...}
+
+function goToStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('step-' + i);
+    if (el) el.style.display = i === n ? 'block' : 'none';
+    const dot = document.getElementById('dot-' + i);
+    if (dot) dot.classList.toggle('active', i === n);
+  }
+  currentStep = n;
+  // 1단계로 돌아올 때 전체 초기화
+  if (n === 1) {
+    document.querySelectorAll('#day-group .pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('#time-group .time-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('selected-time-display').style.display = 'none';
+    document.getElementById('selected-time-text').textContent = '';
+    const customTime = document.getElementById('custom-time-input');
+    if (customTime) customTime.value = '';
+    selectedTime = null;
+    selectedStop = null;
+    selectedDest = null;
+    document.getElementById('selected-stop-wrap').style.display = 'none';
+    const stopSearch = document.getElementById('stop-search');
+    if (stopSearch) stopSearch.value = '';
+    document.getElementById('dest-trigger-text').textContent = '하차할 정류장을 선택하세요';
+    document.getElementById('dest-trigger-text').classList.add('placeholder');
+    document.querySelectorAll('#dest-list .dropdown-item').forEach(i => i.classList.remove('selected'));
+  }
+  document.getElementById('complete-btn').style.display = classes.length > 0 ? 'block' : 'none';
+}
+
+function stepNext(from) {
+  if (from === 1) {
+    selectedDays = [...document.querySelectorAll('#day-group .pill.active')].map(p => p.textContent);
+    if (!selectedDays.length) { alert('요일을 선택해주세요!'); return; }
+    currentDayIndex = 0;
+    daySchedules = {};
+    updateStepTitles();
+    goToStep(2);
+  } else if (from === 2) {
+    const timeText = document.getElementById('selected-time-text').textContent;
+    if (!timeText) { alert('시간을 선택해주세요!'); return; }
+    if (!daySchedules[selectedDays[currentDayIndex]]) daySchedules[selectedDays[currentDayIndex]] = {};
+    daySchedules[selectedDays[currentDayIndex]].time = timeText;
+    goToStep(3);
+  } else if (from === 3) {
+    const stopName = document.getElementById('selected-stop-name').textContent;
+    if (!stopName) { alert('탑승 정류장을 선택해주세요!'); return; }
+    const stopId = document.getElementById('selected-stop-name').dataset.id;
+    daySchedules[selectedDays[currentDayIndex]].stop = stopName;
+    daySchedules[selectedDays[currentDayIndex]].stopId = stopId;
+    // addClass()가 보는 전역 변수도 세팅
+    selectedStop = { name: stopName, id: stopId };
+    selectedTime = daySchedules[selectedDays[currentDayIndex]].time;
+    goToStep(4);
+    updateStepTitles();
+  }
+}
+
+function stepBack(from) {
+  if (from === 2 && currentDayIndex === 0) {
+    goToStep(1);
+  } else if (from === 2) {
+    currentDayIndex--;
+    updateStepTitles();
+    goToStep(4);
+  } else {
+    goToStep(from - 1);
+  }
+}
+
+function updateStepTitles() {
+  const day = selectedDays[currentDayIndex];
+  const total = selectedDays.length;
+  const idx = currentDayIndex + 1;
+  const suffix = total > 1 ? ` (${idx}/${total})` : '';
+  const t2 = document.getElementById('step2-title');
+  const t3 = document.getElementById('step3-title');
+  const t4 = document.getElementById('step4-title');
+  if (t2) t2.textContent = `${day}요일 수업 시작 시간이 언제인가요?${suffix}`;
+  if (t3) t3.textContent = `${day}요일, 어디서 버스를 타나요?${suffix}`;
+  if (t4) t4.textContent = `${day}요일, 어디서 내리나요?${suffix}`;
+}
+
+function addClassFromStep() {
+  const day = selectedDays[currentDayIndex];
+  if (!selectedDest) { alert('하차 정류장을 선택해주세요!'); return; }
+  if (!selectedStop) { alert('탑승 정류장을 선택해주세요!'); return; }
+  if (!selectedTime) { alert('시간을 선택해주세요!'); return; }
+
+  // addClass() 대신 직접 수업 추가
+  classes.push({
+    days: [day],
+    time: selectedTime,
+    name: '',
+    stop: selectedStop.name,
+    nodeId: selectedStop.id,
+    dest: selectedDest.name,
+    destNodeId: selectedDest.nodeId,
+    color: COLORS[colorIdx % COLORS.length]
+  });
+  colorIdx++;
+  renderGrid();
+  localStorage.setItem('busapp_classes', JSON.stringify(classes));
+
+  const origDays = [...selectedDays];
+
+  // 다음 요일 있으면 계속
+  if (currentDayIndex < origDays.length - 1) {
+    currentDayIndex++;
+    // 시간/정류장 초기화
+    document.querySelectorAll('#time-group .time-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('selected-time-display').style.display = 'none';
+    document.getElementById('selected-time-text').textContent = '';
+    selectedTime = null;
+    selectedStop = null;
+    document.getElementById('selected-stop-wrap').style.display = 'none';
+    document.getElementById('stop-search').value = '';
+    selectedDest = null;
+    document.getElementById('dest-trigger-text').textContent = '하차할 정류장을 선택하세요';
+    document.getElementById('dest-trigger-text').classList.add('placeholder');
+    document.querySelectorAll('#dest-list .dropdown-item').forEach(i => i.classList.remove('selected'));
+    updateStepTitles();
+    goToStep(2);
+  } else {
+    // 모든 요일 완료 → 확인 팝업 바로 띄우기
+    selectedDays = [];
+    selectedTime = null;
+    selectedStop = null;
+    selectedDest = null;
+    goToStep(1);
+    showConfirm();
+  }
+}
+
+function resetSteps() {
+  goToStep(1);
+}
+
+// ── 집 가자 ──
+let homeBoardStop = null;
+let homeDestStop = null;
+let homeSearchTimer = null;
+
+function openHomePopup() {
+  document.getElementById('home-overlay').style.display = 'flex';
+}
+function closeHomePopup() {
+  document.getElementById('home-overlay').style.display = 'none';
+  document.getElementById('shuttle-overlay').style.display = 'none';
+  document.getElementById('home-bus-result').style.display = 'none';
+  homeBoardStop = null; homeDestStop = null;
+  document.getElementById('home-board-text').textContent = '탑승 정류장 선택';
+  document.getElementById('home-board-text').classList.add('placeholder');
+  document.querySelectorAll('#home-board-list .dropdown-item').forEach(i => i.classList.remove('selected'));
+  clearHomeStop();
+}
+function toggleHomeBoardDropdown() {
+  document.getElementById('home-board-trigger').classList.toggle('open');
+  document.getElementById('home-board-list').classList.toggle('open');
+}
+function selectHomeBoardStop(el, name, id) {
+  homeBoardStop = { name, id };
+  document.querySelectorAll('#home-board-list .dropdown-item').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('home-board-text').textContent = name;
+  document.getElementById('home-board-text').classList.remove('placeholder');
+  document.getElementById('home-board-trigger').classList.remove('open');
+  document.getElementById('home-board-list').classList.remove('open');
+}
+function onHomeSearchInput(val) {
+  clearTimeout(homeSearchTimer);
+  const results = document.getElementById('home-search-results');
+  if (val.length < 1) { results.style.display = 'none'; return; }
+  const query = val.trim();
+  const ALIAS = {
+    '이마트': 'E-마트', '이 마트': 'E-마트',
+    '원주역': '원주역(시내방면)(승차전용)',
+    '고속버스터미널': '시외.고속버스터미널', '버스터미널': '시외.고속버스터미널', '터미널': '시외.고속버스터미널',
+    '한라대': '자감교(한라대 입구)',
+    '폴리텍': '우산철교(폴리텍대학)',
+    '강릉원주대': '국립강릉원주대학교',
+    '상지대': '상지대입구',
+    '한라비발디': '한라비발디2차정문',
+  };
+  const aliasQuery = ALIAS[query] || query;
+  const matched = HOME_STOPS_DB.filter(s => s.name.includes(aliasQuery) || s.name.includes(query)).slice(0, 8);
+  if (!matched.length) { results.style.display = 'block'; results.innerHTML = '<div class="search-loading">검색 결과가 없어요</div>'; return; }
+  results.style.display = 'block';
+  results.innerHTML = matched.map(s => `
+    <div class="search-item" onclick="selectHomeStop('${s.name}','${s.id}')">
+      <div class="search-item-icon">🚏</div>
+      <div><div class="search-item-name">${s.name}</div></div>
+    </div>`).join('');
+}
+function selectHomeStop(name, id) {
+  homeDestStop = { name, id };
+  document.getElementById('home-stop-search').value = '';
+  document.getElementById('home-search-results').style.display = 'none';
+  document.getElementById('home-selected-stop-name').textContent = name;
+  document.getElementById('home-selected-stop-wrap').style.display = 'block';
+}
+function clearHomeStop() {
+  homeDestStop = null;
+  document.getElementById('home-selected-stop-wrap').style.display = 'none';
+  document.getElementById('home-stop-search').value = '';
+}
+async function fetchHomeBus() {
+  if (!homeBoardStop) { alert('탑승 정류장을 선택해주세요!'); return; }
+  const list = document.getElementById('home-bus-list');
+  document.getElementById('home-bus-result').style.display = 'block';
+  list.innerHTML = '<div class="loading">불러오는 중...</div>';
+  try {
+    const destParam = homeDestStop ? `&destNodeId=${homeDestStop.id}` : '';
+    const res = await fetch(`/api/bus?cityCode=32020&nodeId=${homeBoardStop.id}${destParam}`);
+    const data = await res.json();
+    let items = data?.response?.body?.items?.item;
+    let arr = items ? (Array.isArray(items) ? items : [items]) : [];
+
+    // 학생회관 선택 시 연세대(귀래방면)(WJB251000010)도 추가 조회해서 34-1번 포함
+    if (homeBoardStop.id === 'WJB251036041') {
+      try {
+        const res2 = await fetch(`/api/bus?cityCode=32020&nodeId=WJB251000010${destParam}`);
+        const data2 = await res2.json();
+        const items2 = data2?.response?.body?.items?.item;
+        if (items2) {
+          const arr2 = Array.isArray(items2) ? items2 : [items2];
+          // 34-1번만 추가 (30, 34는 이미 있음)
+          arr2.filter(b => String(b.routeno) === '34-1').forEach(b => arr.push(b));
+        }
+      } catch(e) {}
+    }
+
+    // 중복 제거 후 도착 순 정렬
+    const seen = new Set();
+    arr = arr.filter(b => {
+      const key = String(b.routeno);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).sort((a, b) => a.arrtime - b.arrtime);
+
+    if (!arr.length) { list.innerHTML = '<div class="loading">운행 중인 버스가 없어요</div>'; return; }
+    list.innerHTML = arr.slice(0, 5).map(bus => {
+      const boardMin = Math.round(bus.arrtime / 60);
+      const arrText = boardMin === 0 ? '곧 도착' : `${boardMin}분 후`;
+      const arrClass = boardMin === 0 ? 'arr-danger' : boardMin <= 5 ? 'arr-danger' : boardMin <= 10 ? 'arr-mid' : 'arr-soon';
+      return `<div class="home-bus-row">
+        <div class="bus-left">
+          <div class="bus-badge">${bus.routeno}</div>
+          <div><div class="bus-name">${bus.routeno}번</div><div class="bus-sub">${homeBoardStop.name} · ${bus.arrprevstationcnt}정거장 전</div></div>
+        </div>
+        <div class="bus-right">
+          <div class="bus-arr ${arrClass}">${arrText}</div>
+        </div>
+      </div>`;
+    }).join('');
+    const now = new Date();
+    document.getElementById('home-last-updated').textContent = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')} 업데이트`;
+  } catch(e) {
+    list.innerHTML = '<div class="loading">버스 정보를 불러오지 못했어요</div>';
+  }
+}
+
+// 하교 방향 정류장 DB
+const HOME_STOPS_DB = [
+  {id:'WJB251036043',name:'연세대 복지타운'},{id:'WJB251036045',name:'연세대학교'},
+  {id:'WJB251036034',name:'세동'},{id:'WJB251036018',name:'무수막마을'},
+  {id:'WJB251036022',name:'벌밤골'},{id:'WJB251036012',name:'두산위브아파트'},
+  {id:'WJB251036071',name:'흥업지구대'},{id:'WJB251036067',name:'흥업사거리'},
+  {id:'WJB251036052',name:'자감교(한라대 입구)'},{id:'WJB251036050',name:'육민관중고교'},
+  {id:'WJB251067004',name:'마장동'},{id:'WJB251068640',name:'마재길'},
+  {id:'WJB251068639',name:'원주역(하차전용)'},{id:'WJB251068586',name:'원주역(시내방면)(승차전용)'},
+  {id:'WJB251068641',name:'마재길'},{id:'WJB251067036',name:'행가리'},
+  {id:'WJB251067029',name:'E-마트'},{id:'WJB251067020',name:'삼육초중고교'},
+  {id:'WJB251067017',name:'베스파타운'},{id:'WJB251067008',name:'무실주공8차아파트'},
+  {id:'WJB251067023',name:'원주교도소'},{id:'WJB251060037',name:'시외.고속버스터미널'},
+  {id:'WJB251060003',name:'SK텔레콤원주지점'},{id:'WJB251060029',name:'금불사거리'},
+  {id:'WJB251060009',name:'단계삼익아파트'},{id:'WJB251060022',name:'롯데아파트'},
+  {id:'WJB251060018',name:'단계현진아파트'},{id:'WJB251060017',name:'단계현대아파트'},
+  {id:'WJB251068678',name:'한라비발디2차정문'},{id:'WJB251068589',name:'한라비발디후문'},
+  {id:'WJB251061022',name:'동우아파트'},{id:'WJB251061042',name:'우산초교'},
+  {id:'WJB251061028',name:'상지대입구'},{id:'WJB251061046',name:'진광중고등학교'},
+  {id:'WJB251061036',name:'우산119안전센터'},{id:'WJB251061024',name:'북원교'},
+  {id:'WJB251063061',name:'태장삼거리'},{id:'WJB251063040',name:'태장2동'},
+  {id:'WJB251061007',name:'북원중학교'},{id:'WJB251063029',name:'우성아파트'},
+  {id:'WJB251063033',name:'장양초등학교'},{id:'WJB251063011',name:'태장농공단지'},
+  {id:'WJB251063023',name:'KGC인삼공사원주공장'},{id:'WJB251031053',name:'영진아파트'},
+  {id:'WJB251031032',name:'부안동'},{id:'WJB251031058',name:'원대'},
+  {id:'WJB251031074',name:'장양리 차고지'},{id:'WJB251036048',name:'국립강릉원주대학교'},
+  {id:'WJB251036001',name:'국립강릉원주대학교'},{id:'WJB251037031',name:'서곡삼거리'},
+  {id:'WJB251037003',name:'거장아파트'},{id:'WJB251037036',name:'아랫거리'},
+  {id:'WJB251037026',name:'변판서골'},{id:'WJB251037016',name:'남송'},
+  {id:'WJB251037044',name:'오페라 웨딩홀'},{id:'WJB251054023',name:'청구아파트'},
+  {id:'WJB251054001',name:'구곡현대아파트'},{id:'WJB251054008',name:'대림아파트'},
+  {id:'WJB251054007',name:'단구은행아파트'},{id:'WJB251054011',name:'도영쇼핑'},
+  {id:'WJB251053017',name:'원주의료원'},{id:'WJB251053020',name:'젊음의광장사거리'},
+  {id:'WJB251054034',name:'개운현대아파트'},{id:'WJB251054009',name:'대성현대아파트'},
+  {id:'WJB251054003',name:'남원로남부시장'},{id:'WJB251054016',name:'성지병원'},
+  {id:'WJB251051006',name:'풍물시장'},{id:'WJB251051005',name:'평원로중앙시장'},
+  {id:'WJB251051004',name:'지하상가사거리'},{id:'WJB251057002',name:'YWCA'},
+  {id:'WJB251057009',name:'학성중학교정문'},{id:'WJB258001045',name:'서원주유소'},
+  {id:'WJB251060048',name:'옛합동청사'},{id:'WJB251068068',name:'한촌'},
+  {id:'WJB251036044',name:'연세대정문'},{id:'WJB251036042',name:'연세대 스포츠센터'},
+  {id:'WJB251036041',name:'연세대(시내방면)'},{id:'WJB251036021',name:'미촌마을'},
+  {id:'WJB251036020',name:'미촌'},{id:'WJB251036011',name:'동막골'},
+  {id:'WJB251068592',name:'은행정마을'},{id:'WJB251068593',name:'은행정마을'},
+  {id:'WJB251068586',name:'원주역(시내방면)(승차전용)'},
+];
+
+init();
+</script>
+</body>
+</html>
